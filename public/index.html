@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venue — Instagram CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #FAFAF8; --surface: #FFFFFF; --border: rgba(0,0,0,0.07);
+  --border-med: rgba(0,0,0,0.13); --text: #1A1A18; --muted: #6B6B66;
+  --hint: #AEAEA8; --radius: 14px; --radius-sm: 8px; --radius-pill: 999px;
+  --green-bg: #E8F5EC; --green-text: #1A6632;
+  --amber-bg: #FEF3E2; --amber-text: #7A4A0A;
+  --red-bg: #FDECEC; --red-text: #8B2020;
+  --blue-bg: #EAF2FD; --blue-text: #0F4A8C;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+.shell { display: flex; min-height: 100vh; }
+
+/* sidebar */
+.sidebar { width: 220px; flex-shrink: 0; background: var(--surface); border-right: 0.5px solid var(--border); display: flex; flex-direction: column; padding: 28px 0 20px; position: sticky; top: 0; height: 100vh; }
+.wordmark { padding: 0 20px 20px; font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text); }
+.wordmark sub { font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 400; color: var(--hint); vertical-align: middle; margin-left: 4px; }
+.profile-chip { margin: 0 12px 20px; padding: 10px 12px; background: var(--bg); border-radius: var(--radius-sm); display: flex; align-items: center; gap: 10px; }
+.profile-av { width: 32px; height: 32px; border-radius: 50%; background: #EEEDFE; color: #534AB7; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.profile-info .handle { font-size: 12px; font-weight: 500; color: var(--text); }
+.profile-info .subline { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.nav { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--radius-sm); font-size: 13.5px; color: var(--muted); cursor: pointer; border: none; background: transparent; width: 100%; text-align: left; transition: background .12s, color .12s; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--bg); color: var(--text); font-weight: 500; }
+.nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: .7; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-badge { margin-left: auto; background: var(--text); color: var(--surface); font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: var(--radius-pill); }
+.sidebar-footer { margin-top: auto; padding: 14px 20px 0; border-top: 0.5px solid var(--border); }
+.sync-status { font-size: 11px; color: var(--hint); display: flex; align-items: center; gap: 6px; }
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #63B67A; flex-shrink: 0; }
+.sync-dot.offline { background: var(--hint); }
+.btn-sync { margin-top: 10px; width: 100%; font-size: 12px; padding: 7px; border-radius: var(--radius-sm); border: 0.5px solid var(--border-med); background: transparent; cursor: pointer; font-family: inherit; color: var(--muted); transition: all .12s; }
+.btn-sync:hover { color: var(--text); border-color: var(--text); }
+
+/* main */
+.main { flex: 1; overflow-y: auto; padding: 36px 44px; display: none; }
+.main.active { display: block; }
+.page-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 28px; }
+.page-title { font-size: 22px; font-weight: 500; letter-spacing: -.3px; }
+.page-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+/* connect screen */
+.connect-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center; gap: 16px; }
+.connect-logo { font-family: 'DM Serif Display', serif; font-size: 36px; margin-bottom: 8px; }
+.connect-tagline { font-size: 15px; color: var(--muted); max-width: 340px; line-height: 1.6; }
+.btn-connect { background: var(--text); color: white; border: none; border-radius: var(--radius-pill); padding: 13px 28px; font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: opacity .15s; margin-top: 8px; }
+.btn-connect:hover { opacity: .85; }
+.connect-steps { text-align: left; background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 20px 24px; max-width: 380px; margin-top: 8px; }
+.connect-steps h3 { font-size: 12px; font-weight: 500; color: var(--hint); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+.step { display: flex; gap: 12px; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.step-num { width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 0.5px solid var(--border-med); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; flex-shrink: 0; color: var(--text); }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 32px; }
+.stat-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+.stat-label { font-size: 11px; color: var(--hint); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.stat-value { font-size: 30px; font-weight: 300; letter-spacing: -1px; line-height: 1; }
+.stat-delta { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.stat-delta.up { color: var(--green-text); }
+.stat-delta.warn { color: var(--amber-text); }
+.stat-delta.bad { color: var(--red-text); }
+
+/* section */
+.section-label { font-size: 11px; font-weight: 500; color: var(--hint); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+.section-label a { font-size: 11px; color: var(--muted); text-decoration: none; cursor: pointer; }
+.section-label a:hover { color: var(--text); }
+
+/* engager list */
+.engager-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px; }
+.engager-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: border-color .12s; }
+.engager-card:hover { border-color: var(--border-med); }
+.rank-num { font-size: 11px; color: var(--hint); min-width: 14px; text-align: right; font-weight: 500; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+.engager-info { flex: 1; min-width: 0; }
+.engager-name { font-size: 14px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.engager-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.pill { display: inline-flex; align-items: center; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: var(--radius-pill); }
+.pill-green { background: var(--green-bg); color: var(--green-text); }
+.pill-amber { background: var(--amber-bg); color: var(--amber-text); }
+.pill-red { background: var(--red-bg); color: var(--red-text); }
+.pill-blue { background: var(--blue-bg); color: var(--blue-text); }
+.pill-gray { background: #F1EFE8; color: #5F5E5A; }
+.score-area { display: flex; align-items: center; gap: 10px; }
+.score-bar { width: 56px; height: 3px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+.score-fill { height: 100%; background: var(--text); border-radius: 2px; }
+.score-num { font-size: 12px; color: var(--muted); min-width: 22px; text-align: right; }
+.health { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.h-active { background: #63B67A; }
+.h-cooling { background: #E5A020; }
+.h-dormant { background: #D44B4B; }
+.h-unknown { background: var(--hint); }
+
+/* alerts */
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-item { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px; }
+.alert-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.alert-body { flex: 1; }
+.alert-title { font-size: 13.5px; font-weight: 500; margin-bottom: 2px; }
+.alert-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* city */
+.city-selector { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+.city-chip { padding: 8px 16px; border-radius: var(--radius-pill); font-size: 13px; cursor: pointer; border: 0.5px solid var(--border-med); background: var(--surface); color: var(--muted); transition: all .12s; }
+.city-chip:hover { border-color: var(--text); color: var(--text); }
+.city-chip.active { background: var(--text); color: white; border-color: var(--text); }
+.city-summary { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 20px; display: flex; gap: 32px; align-items: center; }
+.city-summary-stat .n { font-size: 26px; font-weight: 300; letter-spacing: -.5px; }
+.city-summary-stat .l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* contact modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.32); z-index: 100; align-items: center; justify-content: center; padding: 40px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 540px; overflow: hidden; border: 0.5px solid var(--border-med); position: relative; max-height: 90vh; overflow-y: auto; }
+.modal-close { position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); padding: 4px 8px; border-radius: 6px; z-index: 10; }
+.modal-close:hover { background: var(--bg); }
+.contact-hero { padding: 24px 24px 18px; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 16px; }
+.avatar-lg { width: 52px; height: 52px; border-radius: 50%; font-size: 17px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.contact-hero-info .name { font-size: 17px; font-weight: 500; }
+.contact-hero-info .handle { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.contact-hero-info .tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.contact-sections { display: grid; grid-template-columns: 1fr 1fr; }
+.contact-section { padding: 16px 24px; }
+.contact-section:first-child { border-right: 0.5px solid var(--border); }
+.cs-label { font-size: 11px; color: var(--hint); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+.cs-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 0.5px solid var(--border); font-size: 12.5px; }
+.cs-row:last-child { border-bottom: none; }
+.cs-row-label { color: var(--muted); }
+.cs-row-val { font-weight: 500; }
+.city-edit { font-size: 12px; padding: 3px 8px; border: 0.5px solid var(--border-med); border-radius: var(--radius-sm); font-family: inherit; color: var(--text); background: var(--bg); outline: none; width: 120px; }
+.type-select { font-size: 12px; padding: 3px 6px; border: 0.5px solid var(--border-med); border-radius: var(--radius-sm); font-family: inherit; color: var(--text); background: var(--bg); outline: none; }
+.notes-area { padding: 16px 24px; border-top: 0.5px solid var(--border); }
+.note-input { width: 100%; border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: 'DM Sans', sans-serif; font-size: 12.5px; color: var(--text); background: var(--bg); resize: none; outline: none; transition: border-color .12s; }
+.note-input:focus { border-color: var(--border-med); }
+.note-input::placeholder { color: var(--hint); }
+.save-note-btn { margin-top: 8px; font-size: 12px; padding: 6px 14px; border-radius: var(--radius-pill); border: 0.5px solid var(--border-med); background: transparent; cursor: pointer; font-family: inherit; color: var(--text); }
+.save-note-btn:hover { background: var(--bg); }
+
+/* import panel */
+.import-panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+.import-panel h3 { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+.import-panel p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+.import-panel ol { font-size: 13px; color: var(--muted); line-height: 1.9; padding-left: 18px; margin-bottom: 16px; }
+.file-drop { border: 0.5px dashed var(--border-med); border-radius: var(--radius-sm); padding: 24px; text-align: center; cursor: pointer; transition: border-color .12s; }
+.file-drop:hover { border-color: var(--text); }
+.file-drop p { font-size: 13px; color: var(--muted); }
+.file-drop input { display: none; }
+
+/* analytics */
+.chart-container { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 14px; }
+.chart-title { font-size: 13px; font-weight: 500; margin-bottom: 18px; }
+.sparkline-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.big-num { font-size: 30px; font-weight: 300; letter-spacing: -1px; margin-bottom: 4px; }
+
+/* settings */
+.settings-section { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+.settings-header { padding: 14px 20px; border-bottom: 0.5px solid var(--border); font-size: 13px; font-weight: 500; }
+.settings-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 20px; border-bottom: 0.5px solid var(--border); }
+.settings-row:last-child { border-bottom: none; }
+.sr-title { font-size: 13.5px; color: var(--text); }
+.sr-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.toggle { width: 36px; height: 20px; border-radius: var(--radius-pill); background: var(--border-med); cursor: pointer; position: relative; transition: background .2s; flex-shrink: 0; border: none; }
+.toggle.on { background: var(--text); }
+.toggle::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: white; position: absolute; top: 3px; left: 3px; transition: transform .2s; }
+.toggle.on::after { transform: translateX(16px); }
+.btn-danger { font-size: 12px; padding: 6px 14px; border-radius: var(--radius-pill); border: 0.5px solid var(--red-text); background: transparent; cursor: pointer; font-family: inherit; color: var(--red-text); }
+
+/* empty state */
+.empty { text-align: center; padding: 48px 24px; color: var(--muted); font-size: 14px; }
+.empty p { margin-top: 8px; font-size: 13px; }
+
+/* loading */
+.skeleton { background: var(--border); border-radius: 4px; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border-med); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="wordmark">Venue<sub>beta</sub></div>
+    <div class="profile-chip" id="sidebar-profile">
+      <div class="profile-av" id="profile-av">SC</div>
+      <div class="profile-info">
+        <div class="handle" id="profile-handle">@silkycho</div>
+        <div class="subline" id="profile-subline">Connecting…</div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="nav-item active" onclick="showPage('home')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+        Home
+      </button>
+      <button class="nav-item" onclick="showPage('city')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        By city
+      </button>
+      <button class="nav-item" onclick="showPage('contacts')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="7" r="3.5"/><path d="M2 21c0-4 3.13-7 7-7s7 3 7 7"/><circle cx="17" cy="9" r="2.5"/><path d="M22 21c0-3-2.24-5-5-5"/></svg>
+        Contacts
+        <span class="nav-badge" id="contacts-badge" style="display:none">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('analytics')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
+        Analytics
+      </button>
+      <button class="nav-item" onclick="showPage('import')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Import data
+      </button>
+      <button class="nav-item" onclick="showPage('settings')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        Settings
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sync-status"><div class="sync-dot offline" id="sync-dot"></div><span id="sync-label">Checking…</span></div>
+      <button class="btn-sync" onclick="syncNow()">Sync engagement data</button>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <main class="main active" id="page-home">
+    <div id="home-connect-prompt"></div>
+    <div id="home-content" style="display:none">
+      <div class="page-header">
+        <div>
+          <div class="page-title" id="home-greeting">Good morning ✦</div>
+          <div class="page-sub" id="home-subline">Loading your data…</div>
+        </div>
+        <button onclick="syncNow()" style="font-size:12px;padding:8px 16px;border-radius:var(--radius-pill);border:0.5px solid var(--border-med);background:transparent;cursor:pointer;font-family:inherit;color:var(--muted)">Sync now</button>
+      </div>
+      <div class="stats" id="home-stats">
+        <div class="stat-card"><div class="stat-label">Total followers</div><div class="stat-value" id="stat-followers">—</div><div class="stat-delta" id="stat-followers-d"></div></div>
+        <div class="stat-card"><div class="stat-label">Unfollows</div><div class="stat-value" id="stat-unfollows">—</div><div class="stat-delta warn" id="stat-unfollows-d">this week</div></div>
+        <div class="stat-card"><div class="stat-label">Reconnect</div><div class="stat-value" id="stat-dormant">—</div><div class="stat-delta">quiet &gt;90 days</div></div>
+      </div>
+      <div class="section-label">Top engagers <a onclick="showPage('contacts')">All contacts →</a></div>
+      <div class="engager-list" id="home-engagers"></div>
+      <div class="section-label">Alerts</div>
+      <div class="alert-list" id="home-alerts"></div>
+    </div>
+  </main>
+
+  <!-- CITY -->
+  <main class="main" id="page-city">
+    <div class="page-header">
+      <div><div class="page-title">By city</div><div class="page-sub">Your network mapped to where people actually are</div></div>
+    </div>
+    <div class="city-selector" id="city-chips"></div>
+    <div class="city-summary" id="city-summary"></div>
+    <div class="section-label" id="city-list-label">Top engagers</div>
+    <div class="engager-list" id="city-engagers"></div>
+  </main>
+
+  <!-- CONTACTS -->
+  <main class="main" id="page-contacts">
+    <div class="page-header">
+      <div><div class="page-title">All contacts</div><div class="page-sub" id="contacts-subline">Loading…</div></div>
+      <div style="display:flex;gap:8px">
+        <select id="filter-city" onchange="loadContacts()" style="font-family:inherit;font-size:13px;padding:7px 12px;border-radius:var(--radius-pill);border:0.5px solid var(--border-med);background:var(--surface);color:var(--text)">
+          <option value="">All cities</option>
+        </select>
+        <select id="filter-type" onchange="loadContacts()" style="font-family:inherit;font-size:13px;padding:7px 12px;border-radius:var(--radius-pill);border:0.5px solid var(--border-med);background:var(--surface);color:var(--text)">
+          <option value="">All types</option>
+          <option value="social">Social</option>
+          <option value="professional">Professional</option>
+          <option value="both">Both</option>
+          <option value="dinner">Dinner circuit</option>
+        </select>
+      </div>
+    </div>
+    <div class="engager-list" id="contacts-list"></div>
+  </main>
+
+  <!-- ANALYTICS -->
+  <main class="main" id="page-analytics">
+    <div class="page-header"><div><div class="page-title">Analytics</div><div class="page-sub" id="analytics-subline">Your account overview</div></div></div>
+    <div class="sparkline-row" style="margin-bottom:14px">
+      <div class="chart-container"><div class="chart-title">Followers</div><div class="big-num" id="an-followers">—</div><div style="font-size:12px;color:var(--muted)">total</div></div>
+      <div class="chart-container"><div class="chart-title">Engagement rate</div><div class="big-num" id="an-eng">—</div><div style="font-size:12px;color:var(--muted)">last 30 posts</div></div>
+      <div class="chart-container"><div class="chart-title">Cities mapped</div><div class="big-num" id="an-cities">—</div><div style="font-size:12px;color:var(--muted)">in your network</div></div>
+    </div>
+    <div class="section-label">Unfollow log</div>
+    <div class="alert-list" id="analytics-unfollows"></div>
+  </main>
+
+  <!-- IMPORT -->
+  <main class="main" id="page-import">
+    <div class="page-header"><div><div class="page-title">Import data</div><div class="page-sub">Seed your contact list from your Instagram export</div></div></div>
+    <div class="import-panel">
+      <h3>Import your followers from Instagram's data export</h3>
+      <p>Instagram's API doesn't expose your full followers list, but you can download it directly from Instagram. This gives Venue your complete follower history to track unfollows over time.</p>
+      <ol>
+        <li>Open Instagram → Settings → Your activity</li>
+        <li>Tap "Download your information"</li>
+        <li>Select "Followers and following" → JSON format</li>
+        <li>Download arrives in your email (24–48 hours)</li>
+        <li>Unzip and find <code style="background:var(--bg);padding:1px 5px;border-radius:3px;font-size:12px">followers_1.json</code></li>
+        <li>Drop the file below</li>
+      </ol>
+      <div class="file-drop" onclick="document.getElementById('followers-file').click()" id="drop-zone">
+        <input type="file" id="followers-file" accept=".json" onchange="handleFollowersImport(event)">
+        <p>Drop <strong>followers_1.json</strong> here or click to browse</p>
+        <p style="font-size:11px;margin-top:4px;color:var(--hint)">Stays local — never leaves your machine</p>
+      </div>
+    </div>
+    <div class="import-panel">
+      <h3>Paste current followers list (for unfollow tracking)</h3>
+      <p>Paste a JSON array of usernames from your current followers. Venue will diff this against the previous snapshot to detect unfollows.</p>
+      <textarea id="snapshot-input" placeholder='["username1", "username2", ...]' style="width:100%;height:80px;font-family:monospace;font-size:12px;padding:10px;border:0.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);resize:vertical;outline:none"></textarea>
+      <button onclick="submitSnapshot()" style="margin-top:10px;font-size:13px;padding:9px 20px;border-radius:var(--radius-pill);border:none;background:var(--text);color:white;cursor:pointer;font-family:inherit">Detect unfollows</button>
+      <div id="snapshot-result" style="margin-top:10px;font-size:13px;color:var(--muted)"></div>
+    </div>
+  </main>
+
+  <!-- SETTINGS -->
+  <main class="main" id="page-settings">
+    <div class="page-header"><div class="page-title">Settings</div></div>
+    <div class="settings-section">
+      <div class="settings-header">Instagram account</div>
+      <div class="settings-row">
+        <div><div class="sr-title" id="settings-handle">Not connected</div><div class="sr-desc">Business or Creator account required</div></div>
+        <span class="pill" id="settings-status" style="background:var(--red-bg);color:var(--red-text)">Disconnected</span>
+      </div>
+      <div class="settings-row">
+        <div><div class="sr-title">Connect Instagram</div><div class="sr-desc">Opens Instagram OAuth — takes 30 seconds</div></div>
+        <button onclick="window.location='/auth/login'" style="font-size:12px;padding:6px 16px;border-radius:var(--radius-pill);border:none;background:var(--text);color:white;cursor:pointer;font-family:inherit">Connect</button>
+      </div>
+      <div class="settings-row">
+        <div><div class="sr-title">Refresh access token</div><div class="sr-desc">Tokens expire after 60 days — refresh to keep syncing</div></div>
+        <button onclick="refreshToken()" style="font-size:12px;padding:6px 14px;border-radius:var(--radius-pill);border:0.5px solid var(--border-med);background:transparent;cursor:pointer;font-family:inherit;color:var(--text)">Refresh</button>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-header">Notifications</div>
+      <div class="settings-row"><div><div class="sr-title">High-value unfollow alerts</div><div class="sr-desc">Top-25% engager unfollows</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="settings-row"><div><div class="sr-title">Travel brief</div><div class="sr-desc">Who to see when you arrive in a new city</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="settings-row"><div><div class="sr-title">Weekly digest</div><div class="sr-desc">Sunday summary — follows, unfollows, reconnect list</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-header">Setup guide</div>
+      <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:12px">
+        <div style="font-size:13px;color:var(--muted);line-height:1.8">
+          <strong style="color:var(--text);display:block;margin-bottom:4px">How to get your Meta App credentials</strong>
+          1. Go to <a href="https://developers.facebook.com" target="_blank" style="color:var(--blue-text)">developers.facebook.com</a><br>
+          2. Create a new app → choose "Business" type<br>
+          3. Add product: Instagram Graph API<br>
+          4. Under "Instagram → API setup": copy your App ID and App Secret<br>
+          5. Add <code style="background:var(--bg);padding:1px 4px;border-radius:3px">http://localhost:3000/auth/callback</code> as a redirect URI<br>
+          6. Paste both into your <code style="background:var(--bg);padding:1px 4px;border-radius:3px">.env</code> file and restart the server
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- Contact modal -->
+<div class="modal-overlay" id="contact-modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('contact-modal').classList.remove('open')">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let allContacts = [];
+let profile = null;
+let currentCity = '';
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+async function init() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('auth') === 'success') {
+    window.history.replaceState({}, '', '/');
+    showToast('Instagram connected successfully!');
+  }
+
+  const status = await api('/api/auth/status');
+  if (status.connected) {
+    await loadProfile();
+    await loadHome();
+  } else {
+    showConnectPrompt();
+  }
+}
+
+async function loadProfile() {
+  try {
+    profile = await api('/api/profile');
+    const initials = (profile.name || profile.username || 'SC').substring(0, 2).toUpperCase();
+    document.getElementById('profile-av').textContent = initials;
+    document.getElementById('profile-handle').textContent = '@' + profile.username;
+    document.getElementById('profile-subline').textContent = profile.followers_count?.toLocaleString() + ' followers';
+    document.getElementById('settings-handle').textContent = '@' + profile.username;
+    document.getElementById('settings-status').textContent = 'Connected';
+    document.getElementById('settings-status').className = 'pill pill-green';
+    document.getElementById('sync-dot').classList.remove('offline');
+    document.getElementById('sync-label').textContent = 'Connected';
+    document.getElementById('analytics-subline').textContent = '@' + profile.username + ' · live data';
+  } catch (e) {
+    console.error('Profile load error:', e);
+  }
+}
+
+// ─── Home ────────────────────────────────────────────────────────────────────
+async function loadHome() {
+  document.getElementById('home-content').style.display = 'block';
+  document.getElementById('home-connect-prompt').innerHTML = '';
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('home-greeting').textContent = `${greeting}, Silky ✦`;
+  document.getElementById('home-subline').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+  const [stats, contacts, alerts] = await Promise.all([
+    api('/api/analytics').catch(() => ({})),
+    api('/api/contacts').catch(() => []),
+    api('/api/alerts').catch(() => [])
+  ]);
+
+  allContacts = contacts;
+
+  document.getElementById('stat-followers').textContent = (stats.followersCount || profile?.followers_count || '—').toLocaleString?.() || '—';
+  document.getElementById('stat-unfollows').textContent = stats.unfollowsThisWeek ?? '0';
+  document.getElementById('stat-dormant').textContent = stats.dormant ?? '0';
+
+  renderEngagerList('home-engagers', contacts.slice(0, 5));
+  renderAlerts('home-alerts', alerts.slice(0, 5));
+
+  updateContactsBadge(alerts.filter(a => !a.read).length);
+}
+
+function showConnectPrompt() {
+  document.getElementById('home-connect-prompt').innerHTML = `
+    <div class="connect-screen">
+      <div class="connect-logo">Venue</div>
+      <div class="connect-tagline">Your Instagram network, organized by who matters and where they are.</div>
+      <button class="btn-connect" onclick="window.location='/auth/login'">Connect Instagram →</button>
+      <div class="connect-steps">
+        <h3>Before you connect</h3>
+        <div class="step"><div class="step-num">1</div><div>Switch to a Creator or Business account in Instagram settings (free, reversible)</div></div>
+        <div class="step"><div class="step-num">2</div><div>Add your App ID and App Secret from <strong>developers.facebook.com</strong> to your <code>.env</code> file</div></div>
+        <div class="step"><div class="step-num">3</div><div>Click "Connect Instagram" above — takes 30 seconds</div></div>
+      </div>
+    </div>`;
+}
+
+// ─── Contacts ────────────────────────────────────────────────────────────────
+async function loadContacts() {
+  const city = document.getElementById('filter-city')?.value || '';
+  const type = document.getElementById('filter-type')?.value || '';
+  const url = `/api/contacts?${city ? 'city=' + encodeURIComponent(city) : ''}${type ? '&type=' + type : ''}`;
+  const contacts = await api(url);
+  allContacts = contacts;
+  document.getElementById('contacts-subline').textContent = `${contacts.length} contacts${city ? ' in ' + city : ''}`;
+  renderEngagerList('contacts-list', contacts);
+  populateCityFilter(contacts);
+}
+
+function populateCityFilter(contacts) {
+  const cities = [...new Set(contacts.map(c => c.city).filter(Boolean))].sort();
+  const sel = document.getElementById('filter-city');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = '<option value="">All cities</option>' +
+    cities.map(c => `<option value="${c}" ${c === current ? 'selected' : ''}>${c}</option>`).join('');
+}
+
+// ─── City page ───────────────────────────────────────────────────────────────
+async function loadCityPage() {
+  const contacts = await api('/api/contacts');
+  const cities = [...new Set(contacts.map(c => c.city).filter(Boolean))].sort();
+
+  const chips = document.getElementById('city-chips');
+  chips.innerHTML = cities.map((c, i) =>
+    `<div class="city-chip${i === 0 ? ' active' : ''}" onclick="selectCity(this,'${c}')">${c}</div>`
+  ).join('') + `<div class="city-chip" onclick="promptAddCity()">+ Add city</div>`;
+
+  if (cities[0]) renderCityContacts(contacts, cities[0]);
+}
+
+function selectCity(el, city) {
+  document.querySelectorAll('.city-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentCity = city;
+  api('/api/contacts').then(contacts => renderCityContacts(contacts, city));
+}
+
+function renderCityContacts(contacts, city) {
+  const filtered = contacts.filter(c => c.city === city);
+  const active = filtered.filter(c => c.health === 'active').length;
+  const dormant = filtered.filter(c => c.health === 'dormant').length;
+
+  document.getElementById('city-summary').innerHTML = `
+    <div class="city-summary-stat"><div class="n">${filtered.length}</div><div class="l">contacts</div></div>
+    <div style="width:0.5px;height:36px;background:var(--border)"></div>
+    <div class="city-summary-stat"><div class="n">${active}</div><div class="l">active</div></div>
+    <div style="width:0.5px;height:36px;background:var(--border)"></div>
+    <div class="city-summary-stat"><div class="n">${dormant}</div><div class="l">dormant</div></div>
+    <div style="margin-left:auto">
+      <button onclick="buildDinnerList('${city}')" style="font-size:13px;padding:9px 18px;border-radius:var(--radius-pill);border:none;background:var(--text);color:white;cursor:pointer;font-family:inherit">Build dinner list</button>
+    </div>`;
+
+  document.getElementById('city-list-label').textContent = `Top engagers — ${city}`;
+  renderEngagerList('city-engagers', filtered);
+}
+
+function promptAddCity() { showToast('Edit a contact and assign a city to add it here'); }
+function buildDinnerList(city) { showToast(`Dinner list for ${city} — select contacts and export`); }
+
+// ─── Analytics ───────────────────────────────────────────────────────────────
+async function loadAnalytics() {
+  const [stats, contacts] = await Promise.all([
+    api('/api/analytics'),
+    api('/api/contacts')
+  ]);
+
+  document.getElementById('an-followers').textContent = (stats.followersCount || profile?.followers_count || '—').toLocaleString?.() || '—';
+  document.getElementById('an-cities').textContent = stats.citiesCount ?? '—';
+
+  // Engagement rate calc from local contacts
+  const scored = contacts.filter(c => c.score > 0);
+  const avgScore = scored.length ? Math.round(scored.reduce((a, c) => a + c.score, 0) / scored.length) : 0;
+  document.getElementById('an-eng').textContent = avgScore ? avgScore + ' avg' : '—';
+
+  // Unfollow log
+  const alerts = await api('/api/alerts');
+  const unfollows = alerts.filter(a => a.type === 'unfollow');
+  const list = document.getElementById('analytics-unfollows');
+  if (unfollows.length === 0) {
+    list.innerHTML = '<div class="empty">No unfollows tracked yet.<p>Import a follower snapshot to start detecting unfollows.</p></div>';
+    return;
+  }
+  list.innerHTML = unfollows.map(a => `
+    <div class="alert-item">
+      <div class="avatar" style="width:36px;height:36px;background:#F1EFE8;color:#5F5E5A;font-size:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500">${a.username.substring(0,2).toUpperCase()}</div>
+      <div class="alert-body">
+        <div class="alert-title">@${a.username}</div>
+        <div class="alert-desc">Score: ${a.score} · ${timeAgo(a.created_at)}</div>
+      </div>
+      <span class="pill ${a.score > 40 ? 'pill-red' : 'pill-gray'}">${a.score > 40 ? 'High value' : 'Low value'}</span>
+    </div>`).join('');
+}
+
+// ─── Render helpers ───────────────────────────────────────────────────────────
+function renderEngagerList(containerId, contacts) {
+  const el = document.getElementById(containerId);
+  if (!contacts.length) {
+    el.innerHTML = '<div class="empty">No contacts yet.<p>Import your Instagram data export to get started.</p></div>';
+    return;
+  }
+
+  el.innerHTML = contacts.map((c, i) => {
+    const initials = (c.display_name || c.username || '??').substring(0, 2).toUpperCase();
+    const colors = [
+      ['#E6F1FB','#185FA5'], ['#E1F5EE','#0F6E56'], ['#EEEDFE','#534AB7'],
+      ['#FAECE7','#993C1D'], ['#FAEEDA','#854F0B'], ['#FBEAF0','#993556'],
+      ['#EAF3DE','#3B6D11']
+    ];
+    const [bg, fg] = colors[i % colors.length];
+    const maxScore = Math.max(...contacts.map(x => x.score), 1);
+    const pct = Math.round((c.score / maxScore) * 100);
+    const health = c.health || 'unknown';
+    const healthPill = health === 'active' ? 'pill-green' : health === 'cooling' ? 'pill-amber' : health === 'dormant' ? 'pill-red' : '';
+    const healthLabel = health === 'active' ? 'Active' : health === 'cooling' ? 'Cooling' : health === 'dormant' ? '90d quiet' : '';
+
+    return `<div class="engager-card" onclick="openContact('${c.username}')">
+      <span class="rank-num">${i + 1}</span>
+      <div class="avatar" style="background:${bg};color:${fg}">${initials}</div>
+      <div class="engager-info">
+        <div class="engager-name">${c.display_name || c.username}${healthLabel ? ` <span class="pill ${healthPill}">${healthLabel}</span>` : ''}${c.city ? ` <span class="pill pill-blue">${c.city}</span>` : ''}</div>
+        <div class="engager-meta">@${c.username}${c.type && c.type !== 'unknown' ? ' · ' + c.type : ''}</div>
+      </div>
+      <div class="score-area">
+        <div class="score-bar"><div class="score-fill" style="width:${pct}%"></div></div>
+        <span class="score-num">${c.score}</span>
+      </div>
+      <div class="health h-${health}"></div>
+    </div>`;
+  }).join('');
+}
+
+function renderAlerts(containerId, alerts) {
+  const el = document.getElementById(containerId);
+  if (!alerts.length) {
+    el.innerHTML = '<div class="empty">No alerts yet. Import data or sync to see activity.</div>';
+    return;
+  }
+  el.innerHTML = alerts.map(a => {
+    const isUnfollow = a.type === 'unfollow';
+    const isNew = a.type === 'new_follower';
+    const bg = isUnfollow ? 'var(--red-bg)' : isNew ? 'var(--green-bg)' : 'var(--amber-bg)';
+    const iconColor = isUnfollow ? '#A32D2D' : isNew ? '#1A6632' : '#7A4A0A';
+    const pill = isUnfollow ? `<span class="pill pill-red">${a.score > 40 ? 'High value' : 'Unfollow'}</span>` : isNew ? '<span class="pill pill-green">New</span>' : '<span class="pill pill-amber">Alert</span>';
+    return `<div class="alert-item">
+      <div class="alert-icon" style="background:${bg}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="2" width="14" height="14">
+          ${isUnfollow ? '<path d="M17 8l4 4-4 4M21 12H3"/>' : isNew ? '<path d="M12 5v14M5 12l7-7 7 7"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'}
+        </svg>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">${a.message || a.type}</div>
+        <div class="alert-desc">${a.username ? '@' + a.username + ' · ' : ''}${timeAgo(a.created_at)}</div>
+      </div>
+      ${pill}
+    </div>`;
+  }).join('');
+}
+
+// ─── Contact detail modal ─────────────────────────────────────────────────────
+function openContact(username) {
+  const c = allContacts.find(x => x.username === username);
+  if (!c) return;
+
+  const initials = (c.display_name || c.username).substring(0, 2).toUpperCase();
+  const colors = [['#E6F1FB','#185FA5'],['#E1F5EE','#0F6E56'],['#EEEDFE','#534AB7']];
+  const idx = username.charCodeAt(0) % colors.length;
+  const [bg, fg] = colors[idx];
+
+  document.getElementById('modal-content').innerHTML = `
+    <div class="contact-hero">
+      <div class="avatar-lg" style="background:${bg};color:${fg}">${initials}</div>
+      <div class="contact-hero-info">
+        <div class="name">${c.display_name || c.username}</div>
+        <div class="handle">@${c.username}</div>
+        <div class="tags">
+          ${c.city ? `<span class="pill pill-blue">${c.city}</span>` : ''}
+          ${c.type !== 'unknown' ? `<span class="pill pill-gray">${c.type}</span>` : ''}
+          <span class="pill pill-${c.health === 'active' ? 'green' : c.health === 'cooling' ? 'amber' : 'red'}">${c.health}</span>
+        </div>
+      </div>
+    </div>
+    <div class="contact-sections">
+      <div class="contact-section">
+        <div class="cs-label">Details</div>
+        <div class="cs-row"><span class="cs-row-label">City</span>
+          <input class="city-edit" value="${c.city || ''}" placeholder="Add city…" onblur="updateField('${username}','city',this.value)">
+        </div>
+        <div class="cs-row"><span class="cs-row-label">Type</span>
+          <select class="type-select" onchange="updateField('${username}','type',this.value)">
+            <option ${!c.type||c.type==='unknown'?'selected':''} value="unknown">—</option>
+            <option ${c.type==='social'?'selected':''} value="social">Social</option>
+            <option ${c.type==='professional'?'selected':''} value="professional">Professional</option>
+            <option ${c.type==='both'?'selected':''} value="both">Both</option>
+            <option ${c.type==='dinner'?'selected':''} value="dinner">Dinner circuit</option>
+          </select>
+        </div>
+        <div class="cs-row"><span class="cs-row-label">Score</span><span class="cs-row-val">${c.score}</span></div>
+        <div class="cs-row"><span class="cs-row-label">Comments</span><span class="cs-row-val">${c.comments_score}</span></div>
+        <div class="cs-row"><span class="cs-row-label">Likes</span><span class="cs-row-val">${c.likes_score}</span></div>
+        <div class="cs-row"><span class="cs-row-label">Last seen</span><span class="cs-row-val">${c.last_seen ? new Date(c.last_seen).toLocaleDateString() : '—'}</span></div>
+      </div>
+      <div class="contact-section">
+        <div class="cs-label">Display name</div>
+        <input class="city-edit" style="width:100%;margin-bottom:10px" value="${c.display_name || ''}" placeholder="Add name…" onblur="updateField('${username}','display_name',this.value)">
+        <div class="cs-label">Engagement breakdown</div>
+        <div style="margin-top:8px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px"><span>Comments (×3 weight)</span><span>${c.comments_score}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px"><span>Likes (×1 weight)</span><span>${c.likes_score}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Story views (×1.5)</span><span>${c.story_views_score}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes-area">
+      <div class="cs-label" style="margin-bottom:8px">Private notes</div>
+      <textarea class="note-input" id="note-${username}" rows="3" placeholder="Add a private note…">${c.notes || ''}</textarea>
+      <button class="save-note-btn" onclick="saveNote('${username}')">Save note</button>
+    </div>`;
+
+  document.getElementById('contact-modal').classList.add('open');
+}
+
+async function updateField(username, field, value) {
+  await api(`/api/contacts/${username}`, 'PUT', { [field]: value });
+  await loadContacts();
+}
+
+async function saveNote(username) {
+  const note = document.getElementById('note-' + username)?.value || '';
+  await api(`/api/contacts/${username}/note`, 'POST', { note });
+  showToast('Note saved');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('contact-modal'))
+    document.getElementById('contact-modal').classList.remove('open');
+}
+
+// ─── Import ───────────────────────────────────────────────────────────────────
+async function handleFollowersImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  let followers;
+  try { followers = JSON.parse(text); } catch { showToast('Invalid JSON file'); return; }
+  if (!Array.isArray(followers)) { showToast('Expected a JSON array'); return; }
+
+  const result = await api('/api/import/followers', 'POST', { followers });
+  document.getElementById('drop-zone').innerHTML = `<p style="color:var(--green-text);font-weight:500">✓ Imported ${result.imported} followers</p>`;
+  showToast(`Imported ${result.imported} followers`);
+  await loadContacts();
+}
+
+async function submitSnapshot() {
+  const raw = document.getElementById('snapshot-input').value.trim();
+  let usernames;
+  try { usernames = JSON.parse(raw); } catch { showToast('Invalid JSON'); return; }
+  if (!Array.isArray(usernames)) { showToast('Expected an array of usernames'); return; }
+
+  const result = await api('/api/followers/snapshot', 'POST', { usernames });
+  const el = document.getElementById('snapshot-result');
+  if (result.message) {
+    el.textContent = result.message;
+  } else {
+    el.innerHTML = `<span style="color:var(--red-text)">${result.unfollows.length} unfollows detected</span> · <span style="color:var(--green-text)">${result.newFollowers.length} new followers</span>`;
+  }
+}
+
+// ─── Sync ─────────────────────────────────────────────────────────────────────
+async function syncNow() {
+  document.getElementById('sync-label').textContent = 'Syncing…';
+  try {
+    await api('/api/media');
+    await api('/api/stories/sync');
+    document.getElementById('sync-label').textContent = 'Synced just now';
+    showToast('Sync complete');
+    await loadHome();
+  } catch (e) {
+    document.getElementById('sync-label').textContent = 'Sync failed';
+    showToast('Sync failed: ' + e.message);
+  }
+}
+
+async function refreshToken() {
+  const r = await api('/api/auth/refresh', 'POST');
+  showToast(r.ok ? 'Token refreshed — good for 60 days' : 'Refresh failed');
+}
+
+// ─── Navigation ──────────────────────────────────────────────────────────────
+async function showPage(id) {
+  document.querySelectorAll('.main').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const pages = ['home','city','contacts','analytics','import','settings'];
+  const idx = pages.indexOf(id);
+  if (idx >= 0) document.querySelectorAll('.nav-item')[idx].classList.add('active');
+
+  if (id === 'city') await loadCityPage();
+  if (id === 'contacts') await loadContacts();
+  if (id === 'analytics') await loadAnalytics();
+}
+
+function updateContactsBadge(n) {
+  const badge = document.getElementById('contacts-badge');
+  if (n > 0) { badge.textContent = n; badge.style.display = ''; }
+  else badge.style.display = 'none';
+}
+
+// ─── Utilities ────────────────────────────────────────────────────────────────
+async function api(path, method = 'GET', body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+function timeAgo(unixTs) {
+  const diff = Math.floor(Date.now() / 1000) - unixTs;
+  if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+  return Math.floor(diff / 86400) + 'd ago';
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, { position:'fixed', bottom:'24px', right:'24px', background:' #1A1A18', color:'white', padding:'10px 18px', borderRadius:'8px', fontSize:'13px', zIndex:9999, opacity:0, transition:'opacity .2s' });
+  document.body.appendChild(t);
+  requestAnimationFrame(() => { t.style.opacity = 1; setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.remove(), 200); }, 2800); });
+}
+
+init();
+</script>
+</body>
+</html>
